@@ -48,6 +48,9 @@ ml-service/models/*.pkl
 ml-service/models/*.joblib
 ml-service/models/*.json
 ml-service/models/*.ubj
+# Allow trained production v1.0.0 artifacts required by ml-service container (verify <100 MB each)
+!ml-service/models/v1.0.0/pipeline.joblib
+!ml-service/models/v1.0.0/calibrator.joblib
 *.csv
 *.csv.gz
 *.gz
