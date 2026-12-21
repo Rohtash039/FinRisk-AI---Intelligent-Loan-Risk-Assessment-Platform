@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "numeric_features": [
+    "loan_amount",
+    "loan_term_months",
+    "annual_income",
+    "debt_to_income_ratio",
+    "employment_years",
+    "credit_score",
+    "credit_history_years",
+    "delinquencies_2yrs"
+  ],
+  "categorical_features": [
+    "loan_purpose"
+  ],
+  "all_features": [
+    "loan_amount",
+    "loan_term_months",
+    "annual_income",
+    "debt_to_income_ratio",
+    "employment_years",
+    "credit_score",
+    "credit_history_years",
+    "delinquencies_2yrs",
+    "loan_purpose"
+  ],
+  "allowed_loan_purposes": [
+    "personal",
+    "home",
+    "vehicle",
+    "education",
+    "business",
+    "other"
+  ],
+  "lendingclub_purpose_map": {
+    "debt_consolidation": "personal",
+    "credit_card": "personal",
+    "major_purchase": "personal",
+    "medical": "personal",
+    "vacation": "personal",
+    "moving": "personal",
+    "wedding": "personal",
+    "home_improvement": "home",
+    "house": "home",
+    "renewable_energy": "home",
+    "car": "vehicle",
+    "educational": "education",
+    "small_business": "business",
+    "other": "other"
+  },
+  "excluded_common_fields": {
+    "existingDebt": "LendingClub revol_bal excludes mortgage/installment debt; tot_cur_bal has heavy missingness pre-2012.",
+    "previousDefaults": "LendingClub lacks an exact lifetime loan default count (pub_rec includes liens/judgments/bankruptcies)."
+  },
+  "caveats": {
+    "employment_years": "Top-coded at 10.0 years in LendingClub ('10+ years').",
+    "debt_to_income_ratio": "LendingClub DTI excludes mortgage and the requested loan payment.",
+    "credit_score": "Midpoint of fico_range_low and fico_range_high.",
+    "delinquencies_2yrs": "Mapped from delinq_2yrs (30+ DPD in past 2 years); backend LoanApplication.latePayments should align to a 2-year window."
+  }
+}

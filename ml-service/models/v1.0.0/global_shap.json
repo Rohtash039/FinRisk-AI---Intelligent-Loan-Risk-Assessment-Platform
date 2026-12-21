@@ -1,0 +1,75 @@
+{
+  "modelName": "xgboost",
+  "modelVersion": "v1.0.0",
+  "method": "TreeSHAP",
+  "explanationSpace": "log_odds_uncalibrated_xgboost",
+  "baseValue": 0.001883,
+  "sampleSize": 5000,
+  "sampleDescription": "Random sample (seed=42) of 5,000 held-out LendingClub test loans (2017-02..2018-12).",
+  "computedAt": "2026-12-19T14:32:07.878423+00:00",
+  "features": [
+    {
+      "featureName": "loan_term_months",
+      "displayName": "Loan Term (Months)",
+      "meanAbsShap": 0.406958,
+      "meanShap": -0.048267,
+      "importancePct": 28.1
+    },
+    {
+      "featureName": "credit_score",
+      "displayName": "Credit Score",
+      "meanAbsShap": 0.357982,
+      "meanShap": -0.134924,
+      "importancePct": 24.72
+    },
+    {
+      "featureName": "annual_income",
+      "displayName": "Annual Income",
+      "meanAbsShap": 0.179369,
+      "meanShap": -0.032134,
+      "importancePct": 12.38
+    },
+    {
+      "featureName": "debt_to_income_ratio",
+      "displayName": "Debt-to-Income Ratio",
+      "meanAbsShap": 0.168544,
+      "meanShap": -0.018483,
+      "importancePct": 11.64
+    },
+    {
+      "featureName": "loan_amount",
+      "displayName": "Requested Loan Amount",
+      "meanAbsShap": 0.135875,
+      "meanShap": -0.02466,
+      "importancePct": 9.38
+    },
+    {
+      "featureName": "credit_history_years",
+      "displayName": "Credit History Length (Years)",
+      "meanAbsShap": 0.081745,
+      "meanShap": 0.007395,
+      "importancePct": 5.64
+    },
+    {
+      "featureName": "loan_purpose",
+      "displayName": "Loan Purpose",
+      "meanAbsShap": 0.05698,
+      "meanShap": 0.006115,
+      "importancePct": 3.93
+    },
+    {
+      "featureName": "employment_years",
+      "displayName": "Employment Duration (Years)",
+      "meanAbsShap": 0.048129,
+      "meanShap": 0.002686,
+      "importancePct": 3.32
+    },
+    {
+      "featureName": "delinquencies_2yrs",
+      "displayName": "Recent Delinquencies (2 yrs)",
+      "meanAbsShap": 0.012847,
+      "meanShap": -0.002648,
+      "importancePct": 0.89
+    }
+  ]
+}

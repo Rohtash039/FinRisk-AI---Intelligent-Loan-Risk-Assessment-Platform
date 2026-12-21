@@ -1,0 +1,117 @@
+# FinRisk AI — Multi-Service Docker Compose
+# Supply secrets exclusively through a local .env file (never commit real secrets).
+# External MongoDB Atlas is used by default; no local database container is exposed.
+
+services:
+  ml-service:
+    build:
+      context: ./ml-service
+      dockerfile: Dockerfile
+    image: finrisk-ai/ml-service:latest
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      ML_HOST: 0.0.0.0
+      ML_PORT: 8000
+      ML_CORS_ORIGINS: ${FRONTEND_URL:-http://localhost:8080}
+      ML_MODEL_ARTIFACTS_DIR: /app/models
+      ML_LOG_LEVEL: ${ML_LOG_LEVEL:-info}
+    networks:
+      - finrisk_internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  assistant-service:
+    build:
+      context: ./assistant-service
+      dockerfile: Dockerfile
+    image: finrisk-ai/assistant-service:latest
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      ASSISTANT_HOST: 0.0.0.0
+      ASSISTANT_PORT: 8001
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_GENERATION_MODEL: ${GEMINI_GENERATION_MODEL:-gemini-2.5-flash}
+      BACKEND_API_URL: http://backend:5000/api/v1
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-}
+      ASSISTANT_CORS_ORIGINS: ${FRONTEND_URL:-http://localhost:8080}
+    networks:
+      - finrisk_internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: finrisk-ai/backend:latest
+    restart: unless-stopped
+    depends_on:
+      ml-service:
+        condition: service_healthy
+      assistant-service:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 5000
+      API_PREFIX: /api/v1
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      MONGODB_URI: ${MONGODB_URI}
+      MONGODB_DB_NAME: ${MONGODB_DB_NAME:-finrisk_ai}
+      MONGODB_VECTOR_INDEX_NAME: ${MONGODB_VECTOR_INDEX_NAME:-finrisk_document_chunks_vector_index}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      ML_SERVICE_URL: http://ml-service:8000
+      ML_SERVICE_TIMEOUT_MS: ${ML_SERVICE_TIMEOUT_MS:-15000}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+      GEMINI_EMBEDDING_DIMENSION: ${GEMINI_EMBEDDING_DIMENSION:-768}
+      GEMINI_GENERATION_MODEL: ${GEMINI_GENERATION_MODEL:-gemini-2.5-flash}
+      LANGGRAPH_SERVICE_URL: http://assistant-service:8001
+      LANGGRAPH_TIMEOUT_MS: ${LANGGRAPH_TIMEOUT_MS:-45000}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET}
+    networks:
+      - finrisk_internal
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/v1/health/live').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+    image: finrisk-ai/frontend:latest
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:8080"
+    networks:
+      - finrisk_internal
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  finrisk_internal:
+    driver: bridge
