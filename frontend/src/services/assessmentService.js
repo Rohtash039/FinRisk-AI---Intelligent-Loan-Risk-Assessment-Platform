@@ -2,7 +2,7 @@ import { apiClient } from './apiClient';
 
 export const createAssessmentRequest = async (applicationMongoId) => {
   const response = await apiClient.post(`/applications/${applicationMongoId}/assessments`, {}, {
-    timeout: 20000,
+    timeout: 65000,
   });
   return response.data?.data?.assessment;
 };
@@ -26,7 +26,7 @@ export const getApplicationAssessmentsRequest = async (applicationMongoId, param
 
 export const getGlobalExplainabilityRequest = async () => {
   const response = await apiClient.get('/assessments/explainability/global', {
-    timeout: 15000,
+    timeout: 45000,
   });
   return response.data?.data;
 };
